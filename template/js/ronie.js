@@ -336,7 +336,12 @@ function onModel(gltf) {
   // idle = the clip held at a still moment; jump = the same clip played from JUMP_FROM to JUMP_TO
   mixer = new THREE.AnimationMixer(model);
   const clip = gltf.animations[0];
-  if (clip) {
+  const ownRig = !!findBone(/CC_Base_/);   // Ronie's clip timings and authored moves are keyed to this rig
+  if (clip && !ownRig) {
+    // another character: looping its own clip is its idle (the look and breathing layer on top of it)
+    idleAction = mixer.clipAction(clip);
+    idleAction.play();
+  } else if (clip) {
     idleAction = mixer.clipAction(clip);
     idleAction.play();
     idleAction.paused = true;
@@ -363,9 +368,7 @@ function onModel(gltf) {
     }
     leapAction.setEffectiveWeight(0);
     mixer.update(0);
-    // the authored moves (models/ronie-anims.glb) are keyed to this robot's Character Creator bones, so they only
-    // make sense on that rig; any other character just plays its own clips
-    if (findBone(/CC_Base_/)) loadGestures(clip);
+    loadGestures(clip);
   }
   model.updateMatrixWorld(true);
   (head || model).getWorldPosition(headHome);
@@ -2058,11 +2061,15 @@ function loop(now) {
     // (a character with no animation clip of its own has no idle/jump actions: it just stands in its bind pose)
     if (mixer && idleAction) {
       // the jump plays once, then blends back into the still idle pose
-      if (jumping && jumpAction.time >= JUMP_TO) { jumping = false; jumpAction.paused = true; }
-      jumpW += ((jumping ? 1 : 0) - jumpW) * Math.min(1, dt * (jumping ? 10 : 3.5));
-      jumpAction.setEffectiveWeight(jumpW);
-      leapW = placeForLeap(now);
-      leapAction.setEffectiveWeight(leapW);
+      if (jumpAction) {
+        if (jumping && jumpAction.time >= JUMP_TO) { jumping = false; jumpAction.paused = true; }
+        jumpW += ((jumping ? 1 : 0) - jumpW) * Math.min(1, dt * (jumping ? 10 : 3.5));
+        jumpAction.setEffectiveWeight(jumpW);
+      }
+      if (leapAction) {
+        leapW = placeForLeap(now);
+        leapAction.setEffectiveWeight(leapW);
+      }
       updateGestures(now, dt);
       idleAction.setEffectiveWeight(Math.max(0, 1 - jumpW - leapW - gestureW - fadingW));
       mixer.update(dt);
