@@ -56,15 +56,22 @@ rules, the language; keep the three tags (`[face:…] [icon:…] [move:…]`) so
 
 ## Use your own character
 
-`assistant.model.src` takes any rigged **glTF / GLB** character.
+`assistant.model.src` takes any rigged **glTF / GLB** character. `assistant.model.fallbackSrc` is what loads if that
+file is missing or broken, so a swap never leaves a page with no character on it.
 
 - **Character Creator / ActorCore-style rigs** (bones named `CC_Base_…`, like the included robot) get everything: head
   and eye tracking, breathing, the leap, all 23 authored moves and the project-card grip.
-- **Any other rig** gets the idle pose, head-tracking (bones found by name: *head*, *neck*, *spine*, *hip*), breathing
-  and the model's own animations. Re-author the moves for it with `tools/blender/ronie_anims.py` (poses are tables of
-  angles per bone), then shrink them with `tools/squeeze-anims.py`.
+- **Any other rig** plays its own first animation clip on a loop as its idle, with head-tracking (bones found by name:
+  *head*, *neck*, *spine*, *hip*) and breathing layered on top. Ronie's jump, his leap into the room and his 23 moves
+  are moments of *his* clip, so they only run on his rig. Re-author the moves for another character with
+  `tools/blender/ronie_anims.py` (poses are tables of angles per bone), then shrink them with
+  `tools/squeeze-anims.py`. A model with no animations at all simply stands still.
 - **The CRT face** is a shader sheet fitted to this robot's visor (`models/ronie-visor.json`). For another character,
   bake a sheet for its face the same way, or leave it out — the agent works without it.
+
+The template ships pointing at `models/gundam/scene.gltf` (Gundam Re make by limbusnl): that model has no licence and
+downloads switched off on Sketchfab, so the file isn't in the repo and the page runs on the fallback robot until you
+put it there — see `models/gundam/README.md`.
 
 The included robot is "Sci-Fi O.B. Robot Unit TH-ICC02" by Jungle Jim, **CC BY 4.0**: keep the credit (see
 `models/rai-robot-LICENSE.txt`) if you use it.

@@ -264,14 +264,21 @@ function init3D() {
 
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load(A.model.src, onModel, (e) => {
+  const loadModel = (src, isFallback) => loader.load(src, onModel, (e) => {
     // servers may gzip the model, so loaded can overshoot total — cap at 99% until it's actually parsed
     if (e.total) loadPct.textContent = `${Math.min(99, Math.round((e.loaded / e.total) * 100))}%`;
   }, () => {
+    // the character named in the config may not be there yet (or be broken): fall back to the bundled one
+    if (!isFallback && A.model.fallbackSrc) {
+      console.warn(`${src} didn't load — using ${A.model.fallbackSrc}`);
+      loadModel(A.model.fallbackSrc, true);
+      return;
+    }
     loading.textContent = "My 3D body didn't load — but I can still talk.";
     root.classList.add('ready');
     showWake();
   });
+  loadModel(A.model.src, false);
   requestAnimationFrame(loop);
   return true;
 }
@@ -328,8 +335,16 @@ function onModel(gltf) {
 
   // idle = the clip held at a still moment; jump = the same clip played from JUMP_FROM to JUMP_TO
   mixer = new THREE.AnimationMixer(model);
-  const clip = gltf.animations[0];
-  if (clip) {
+  const ownRig = !!findBone(/CC_Base_/);   // Ronie's clip timings and authored moves are keyed to this rig
+  // his own clip holds the poses in a known order; another character's export may carry several clips, so prefer
+  // the one that looks like an idle
+  const clip = ownRig ? gltf.animations[0]
+    : gltf.animations.find((c) => /idle|stand|breath|loop/i.test(c.name)) || gltf.animations[0];
+  if (clip && !ownRig) {
+    // another character: looping its own clip is its idle (the look and breathing layer on top of it)
+    idleAction = mixer.clipAction(clip);
+    idleAction.play();
+  } else if (clip) {
     idleAction = mixer.clipAction(clip);
     idleAction.play();
     idleAction.paused = true;
@@ -2046,13 +2061,18 @@ function loop(now) {
     // undo last frame's look/breathing offsets: put back the pose the animation itself produced. (The mixer
     // only writes a bone when its value changes, so resetting to the bind pose here made bones snap to it.)
     for (const [b, q] of rest) b.quaternion.copy(q);
-    if (mixer) {
+    // (a character with no animation clip of its own has no idle/jump actions: it just stands in its bind pose)
+    if (mixer && idleAction) {
       // the jump plays once, then blends back into the still idle pose
-      if (jumping && jumpAction.time >= JUMP_TO) { jumping = false; jumpAction.paused = true; }
-      jumpW += ((jumping ? 1 : 0) - jumpW) * Math.min(1, dt * (jumping ? 10 : 3.5));
-      jumpAction.setEffectiveWeight(jumpW);
-      leapW = placeForLeap(now);
-      leapAction.setEffectiveWeight(leapW);
+      if (jumpAction) {
+        if (jumping && jumpAction.time >= JUMP_TO) { jumping = false; jumpAction.paused = true; }
+        jumpW += ((jumping ? 1 : 0) - jumpW) * Math.min(1, dt * (jumping ? 10 : 3.5));
+        jumpAction.setEffectiveWeight(jumpW);
+      }
+      if (leapAction) {
+        leapW = placeForLeap(now);
+        leapAction.setEffectiveWeight(leapW);
+      }
       updateGestures(now, dt);
       idleAction.setEffectiveWeight(Math.max(0, 1 - jumpW - leapW - gestureW - fadingW));
       mixer.update(dt);
