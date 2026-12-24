@@ -69,9 +69,10 @@ file is missing or broken, so a swap never leaves a page with no character on it
 - **The CRT face** is a shader sheet fitted to this robot's visor (`models/ronie-visor.json`). For another character,
   bake a sheet for its face the same way, or leave it out — the agent works without it.
 
-The template ships pointing at `models/gundam/scene.gltf` (Gundam Re make by limbusnl): that model has no licence and
-downloads switched off on Sketchfab, so the file isn't in the repo and the page runs on the fallback robot until you
-put it there — see `models/gundam/README.md`.
+The template ships with a Gundam-style mecha (`models/gundam/gundam.glb`) built from primitives by
+`tools/gundam/make-gundam.mjs`, released CC0 — edit that script to change him, or drop your own rigged character in its
+place. He's on a foreign rig, so he gets the looping idle and head tracking, not the authored moves. See
+`models/gundam/README.md` — including why the Sketchfab "Gundam Re make" can't be shipped with the template.
 
 The included robot is "Sci-Fi O.B. Robot Unit TH-ICC02" by Jungle Jim, **CC BY 4.0**: keep the credit (see
 `models/rai-robot-LICENSE.txt`) if you use it.
