@@ -335,8 +335,11 @@ function onModel(gltf) {
 
   // idle = the clip held at a still moment; jump = the same clip played from JUMP_FROM to JUMP_TO
   mixer = new THREE.AnimationMixer(model);
-  const clip = gltf.animations[0];
   const ownRig = !!findBone(/CC_Base_/);   // Ronie's clip timings and authored moves are keyed to this rig
+  // his own clip holds the poses in a known order; another character's export may carry several clips, so prefer
+  // the one that looks like an idle
+  const clip = ownRig ? gltf.animations[0]
+    : gltf.animations.find((c) => /idle|stand|breath|loop/i.test(c.name)) || gltf.animations[0];
   if (clip && !ownRig) {
     // another character: looping its own clip is its idle (the look and breathing layer on top of it)
     idleAction = mixer.clipAction(clip);
