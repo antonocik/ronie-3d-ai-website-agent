@@ -49,15 +49,17 @@ window.RONIE = {
     chatUrl: '',                 // your worker's address + '/chat' (see worker/). '' = scripted lines only, no AI
     email: 'hello@example.com',  // where "Email Alex" goes
     model: {
-      // Gundam Re make by limbusnl — drop the Sketchfab export in models/gundam/ (see models/gundam/README.md).
-      // Any rigged glTF/GLB works here; this one is a static model, so he stands still instead of playing moves.
-      src: 'models/gundam/scene.gltf',
+      // A Gundam-style mecha, generated from primitives by tools/gundam/make-gundam.mjs — ours, CC0, so it ships with
+      // the template. Swap in your own rigged glTF/GLB by changing `src`; the credits below follow the file.
+      // (Wanted the Sketchfab "Gundam Re make" by limbusnl? Its downloads are off and it has no licence, so it can't be
+      // shipped — export it from Sketchfab yourself, save it as models/gundam/scene.gltf, then set the credit to
+      // 'Gundam Re make' / 'limbusnl' / https://sketchfab.com/limbusnl. See models/gundam/README.md.)
+      src: 'models/gundam/gundam.glb',
       fallbackSrc: 'models/rai-robot.glb',   // used if the character above can't be loaded — keeps the page working
-      credit: 'Gundam Re make',
-      creditUrl: 'https://sketchfab.com/3d-models/gundam-re-make-3ffe6269878945b5b8c91f87bd2f04c2',
-      author: 'limbusnl', authorUrl: 'https://sketchfab.com/limbusnl',
-      // the author published this model with no licence, so get their permission before putting it on a live site
-      license: '', licenseUrl: '',
+      credit: 'Gundam-style mecha (built for this template)',
+      creditUrl: '',
+      author: '', authorUrl: '',
+      license: 'CC0 1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
     },
     // voice: { voice: 'am_puck', speed: 1.04 },   // optional: another Kokoro voice (af_heart, bm_george…)
 
