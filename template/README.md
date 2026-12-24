@@ -56,7 +56,8 @@ rules, the language; keep the three tags (`[face:…] [icon:…] [move:…]`) so
 
 ## Use your own character
 
-`assistant.model.src` takes any rigged **glTF / GLB** character.
+`assistant.model.src` takes any rigged **glTF / GLB** character. `assistant.model.fallbackSrc` is what loads if that
+file is missing or broken, so a swap never leaves a page with no character on it.
 
 - **Character Creator / ActorCore-style rigs** (bones named `CC_Base_…`, like the included robot) get everything: head
   and eye tracking, breathing, the leap, all 23 authored moves and the project-card grip.
@@ -65,6 +66,10 @@ rules, the language; keep the three tags (`[face:…] [icon:…] [move:…]`) so
   angles per bone), then shrink them with `tools/squeeze-anims.py`.
 - **The CRT face** is a shader sheet fitted to this robot's visor (`models/ronie-visor.json`). For another character,
   bake a sheet for its face the same way, or leave it out — the agent works without it.
+
+The template ships pointing at `models/gundam/scene.gltf` (Gundam Re make by limbusnl): that model has no licence and
+downloads switched off on Sketchfab, so the file isn't in the repo and the page runs on the fallback robot until you
+put it there — see `models/gundam/README.md`.
 
 The included robot is "Sci-Fi O.B. Robot Unit TH-ICC02" by Jungle Jim, **CC BY 4.0**: keep the credit (see
 `models/rai-robot-LICENSE.txt`) if you use it.

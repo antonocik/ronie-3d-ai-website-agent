@@ -49,11 +49,15 @@ window.RONIE = {
     chatUrl: '',                 // your worker's address + '/chat' (see worker/). '' = scripted lines only, no AI
     email: 'hello@example.com',  // where "Email Alex" goes
     model: {
-      src: 'models/rai-robot.glb',   // any rigged glTF/GLB character — see the README ("Use your own character")
-      credit: 'Sci-Fi O.B. Robot Unit TH-ICC02 (Animated)',
-      creditUrl: 'https://sketchfab.com/3d-models/sci-fi-ob-robot-unit-th-icc02-animated-6c0764c2bc4c4aaa8e03ba1653f455a6',
-      author: 'Jungle Jim', authorUrl: 'https://sketchfab.com/jungle_jim',
-      license: 'CC BY 4.0', licenseUrl: 'http://creativecommons.org/licenses/by/4.0/',
+      // Gundam Re make by limbusnl — drop the Sketchfab export in models/gundam/ (see models/gundam/README.md).
+      // Any rigged glTF/GLB works here; this one is a static model, so he stands still instead of playing moves.
+      src: 'models/gundam/scene.gltf',
+      fallbackSrc: 'models/rai-robot.glb',   // used if the character above can't be loaded — keeps the page working
+      credit: 'Gundam Re make',
+      creditUrl: 'https://sketchfab.com/3d-models/gundam-re-make-3ffe6269878945b5b8c91f87bd2f04c2',
+      author: 'limbusnl', authorUrl: 'https://sketchfab.com/limbusnl',
+      // the author published this model with no licence, so get their permission before putting it on a live site
+      license: '', licenseUrl: '',
     },
     // voice: { voice: 'am_puck', speed: 1.04 },   // optional: another Kokoro voice (af_heart, bm_george…)
 
